@@ -7,18 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AdminPlaceholderController {
 
-    @GetMapping("/admin/payments")
-    public String payments(Model model) {
-        return page(model, "payments", "Thanh toán", "Ghi nhận tiền mặt / chuyển khoản tại quầy",
-                "Không kết nối cổng online.");
-    }
-
-    @GetMapping("/admin/invoices")
-    public String invoices(Model model) {
-        return page(model, "invoices", "Hóa đơn", "Mọi khoản phí của sinh viên nội trú",
-                "Tiền phòng theo kỳ, đặt cọc, điện nước và phụ phí vệ sinh / internet / gửi xe.");
-    }
-
     @GetMapping("/admin/tickets")
     public String tickets(Model model) {
         return page(model, "tickets", "Yêu cầu sửa chữa", "Ticket sự cố phòng và tài sản",
