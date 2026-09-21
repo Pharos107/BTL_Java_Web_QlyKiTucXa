@@ -31,11 +31,6 @@ public class AdminPlaceholderController {
                 "0 điểm thì sinh viên bị chặn nộp đơn ở mới.");
     }
 
-    @GetMapping("/admin/check-in-out")
-    public String checkInOut(Model model) {
-        return page(model, "checkin", "Lịch sử ra vào", "Check-in / check-out theo hợp đồng",
-                "Check-in đổi HĐ nháp thành đang ở. Check-out mới nhả giường.");
-    }
 
     @GetMapping("/admin/reports")
     public String reports(Model model) {
