@@ -20,12 +20,6 @@ public class AdminPlaceholderController {
     }
 
 
-    @GetMapping("/admin/reports")
-    public String reports(Model model) {
-        return page(model, "reports", "Báo cáo", "Xuất Excel / PDF danh sách nội trú và công nợ",
-                "Sinh viên đang ở, hóa đơn quá hạn, lấp đầy theo tòa.");
-    }
-
 
 
     @GetMapping("/admin/configs")
