@@ -1,5 +1,6 @@
 package com.ktx.web.admin;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -16,11 +17,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.ktx.common.exception.BusinessException;
+import com.ktx.domain.Building;
 import com.ktx.domain.RegistrationPeriod;
 import com.ktx.domain.User;
+import com.ktx.domain.enums.PeriodGenderScope;
 import com.ktx.domain.enums.PeriodStatus;
 import com.ktx.domain.enums.PeriodType;
 import com.ktx.dto.RegistrationPeriodForm;
+import com.ktx.repository.BuildingRepository;
 import com.ktx.security.KtxUserDetails;
 import com.ktx.service.RegistrationPeriodService;
 
@@ -29,9 +33,12 @@ import com.ktx.service.RegistrationPeriodService;
 public class AdminPeriodController {
 
     private final RegistrationPeriodService periodService;
+    private final BuildingRepository buildingRepository;
 
-    public AdminPeriodController(RegistrationPeriodService periodService) {
+    public AdminPeriodController(RegistrationPeriodService periodService,
+                                 BuildingRepository buildingRepository) {
         this.periodService = periodService;
+        this.buildingRepository = buildingRepository;
     }
 
     @GetMapping
@@ -46,6 +53,9 @@ public class AdminPeriodController {
     public String createForm(Model model) {
         RegistrationPeriodForm form = new RegistrationPeriodForm();
         form.setStatus(PeriodStatus.DRAFT);
+        form.setGenderScope(PeriodGenderScope.ALL);
+        form.setMinConductScore(0);
+        form.setDepositRatio(BigDecimal.valueOf(0.50));
         formModel(model, form, null);
         return "admin/periods/form";
     }
@@ -73,7 +83,7 @@ public class AdminPeriodController {
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
-            RegistrationPeriod period = periodService.getById(id);
+            RegistrationPeriod period = periodService.getByIdWithDetails(id);
             RegistrationPeriodForm form = new RegistrationPeriodForm();
             form.setName(period.getName());
             form.setPeriodType(period.getPeriodType());
@@ -83,6 +93,26 @@ public class AdminPeriodController {
             form.setTermStart(period.getTermStart());
             form.setTermEnd(period.getTermEnd());
             form.setStatus(period.getStatus());
+
+            // Nâng cấp các trường
+            form.setGenderScope(period.getGenderScope());
+            form.setMinConductScore(period.getMinConductScore());
+            form.setTargetCohort(period.getTargetCohort());
+            form.setTargetQuota(period.getTargetQuota());
+            form.setPaymentDeadline(period.getPaymentDeadline());
+            form.setCheckinStart(period.getCheckinStart());
+            form.setCheckinEnd(period.getCheckinEnd());
+            form.setDepositRatio(period.getDepositRatio());
+            form.setPaymentGuide(period.getPaymentGuide());
+            form.setRequireDocumentProof(period.getRequireDocumentProof());
+            form.setTermsAndConditions(period.getTermsAndConditions());
+            form.setDescription(period.getDescription());
+            form.setContactPhone(period.getContactPhone());
+            form.setContactEmail(period.getContactEmail());
+
+            if (period.getBuildings() != null) {
+                form.setBuildingIds(period.getBuildings().stream().map(Building::getId).toList());
+            }
 
             formModel(model, form, id);
             return "admin/periods/form";
@@ -155,17 +185,23 @@ public class AdminPeriodController {
         return PeriodStatus.values();
     }
 
+    @ModelAttribute("genderScopes")
+    public PeriodGenderScope[] genderScopes() {
+        return PeriodGenderScope.values();
+    }
+
     private static void page(Model model, String title, String subtitle) {
         model.addAttribute("pageTitle", title);
         model.addAttribute("pageSubtitle", subtitle);
         model.addAttribute("activeMenu", "periods");
     }
 
-    private static void formModel(Model model, RegistrationPeriodForm form, Long periodId) {
+    private void formModel(Model model, RegistrationPeriodForm form, Long periodId) {
         boolean editing = periodId != null;
         page(model, editing ? "Sửa đợt đăng ký" : "Thêm đợt đăng ký",
                 editing ? "Cập nhật thông tin đợt đăng ký" : "Tạo mới một đợt đăng ký");
         model.addAttribute("form", form);
         model.addAttribute("periodId", periodId);
+        model.addAttribute("allBuildings", buildingRepository.findByActiveTrueOrderByNameAsc());
     }
 }

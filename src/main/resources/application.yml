@@ -2,7 +2,7 @@ spring:
   application:
     name: ktx-app
   datasource:
-    url: jdbc:mysql://localhost:3306/ktx?sslMode=DISABLED&characterEncoding=utf8
+    url: jdbc:mysql://localhost:3306/ktx?sslMode=DISABLED&characterEncoding=utf8&allowPublicKeyRetrieval=true
     username: ${KTX_DB_USER:ktx}
     password: ${KTX_DB_PASSWORD:ktx}
   jpa:

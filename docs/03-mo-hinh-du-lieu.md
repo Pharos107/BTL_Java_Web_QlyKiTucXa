@@ -1,5 +1,3 @@
-> Đặc tả chức năng & kỹ thuật **v1.6** (Approved) · [← Thiết kế](./02-thiet-ke.md) · [Mục lục](./README.md) · [Module xác thực →](./04-01-xac-thuc.md)
-
 # 5. Mô hình dữ liệu (Data Model)
 
 ## 5.0. Tập trạng thái chiếm chỗ (đóng băng — mọi module phải dùng)
@@ -32,6 +30,10 @@ UNIQUE KEY uk_contract_active_student (active_student_key)
 ```
 
 ## 5.1. ERD logic
+
+
+
+
 
 ```mermaid
 erDiagram
@@ -75,6 +77,10 @@ erDiagram
         string lock_name PK
     }
 ```
+
+
+
+
 
 ## 5.2. Danh sách entity, trường khóa, ràng buộc
 
@@ -189,17 +195,17 @@ Chỉ **một** period `OPEN` cùng `period_type` tại một thời điểm (en
 
 ### 5.2.9. `room_applications` — `RoomApplication`
 
-| Cột                            | Ghi chú                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `period_id`, `student_id`   | UNIQUE cặp                                                                                        |
-| `preferred_building_id`       | nullable                                                                                           |
-| `preferred_room_type`         | nullable = chấp nhận mọi loại                                                                  |
-| `priority_snapshot`           | copy`Student.priority_category` lúc nộp                                                        |
-| `previous_stay_good_snapshot` | boolean                                                                                            |
-| `status`                      | `DRAFT`, `SUBMITTED`, `WITHDRAWN`, `ALLOCATED`, `WAITLISTED`, `REJECTED`               |
-| `submitted_at`                | NOT NULL khi SUBMITTED                                                                             |
+| Cột                            | Ghi chú                                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `period_id`, `student_id`   | UNIQUE cặp                                                                                                             |
+| `preferred_building_id`       | nullable                                                                                                                |
+| `preferred_room_type`         | nullable = chấp nhận mọi loại                                                                                       |
+| `priority_snapshot`           | copy`Student.priority_category` lúc nộp                                                                             |
+| `previous_stay_good_snapshot` | boolean                                                                                                                 |
+| `status`                      | `DRAFT`, `SUBMITTED`, `WITHDRAWN`, `ALLOCATED`, `WAITLISTED`, `REJECTED`                                    |
+| `submitted_at`                | NOT NULL khi SUBMITTED                                                                                                  |
 | `computed_score`              | INT, cache lúc nộp;`plan()` **tính lại** từ snapshot + weight hiện tại ([mục 6.3.3](./04-03-phan-bo.md)) |
-| `note`                        | VARCHAR(500)                                                                                       |
+| `note`                        | VARCHAR(500)                                                                                                            |
 
 Sinh viên **không được** có bất kỳ hợp đồng `OCCUPYING` nào khi nộp đơn mới hoặc khi bị gán giường (unique `active_student_key` là lớp chặn cuối).
 

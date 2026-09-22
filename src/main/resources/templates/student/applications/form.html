@@ -11,6 +11,12 @@
         <p class="text-muted">Chọn tòa nhà và loại phòng mong muốn của bạn cho đợt đăng ký này</p>
     </div>
 
+    <!-- Thông báo mô tả đợt đăng ký (nếu có) -->
+    <div class="alert alert-primary border-0 shadow-sm mb-4" th:if="${period.description != null && !#strings.isEmpty(period.description)}" style="border-radius: 12px;">
+        <h6 class="alert-heading fw-bold mb-1"><i class="bi bi-megaphone-fill me-2"></i>Thông báo đợt: <span th:text="${period.name}">Đợt</span></h6>
+        <p class="mb-0 small" style="white-space: pre-line;" th:text="${period.description}">Mô tả đợt đăng ký...</p>
+    </div>
+
     <div class="row">
         <!-- Cột trái: Form nhập -->
         <div class="col-lg-8 mb-4">
@@ -57,7 +63,15 @@
                                     Tòa A
                                 </option>
                             </select>
-                            <div class="form-text">Hệ thống chỉ hiển thị các tòa nhà phù hợp với giới tính của bạn.</div>
+                            <div class="form-text">
+                                <span th:if="${period.buildings != null && !period.buildings.empty}">
+                                    <i class="bi bi-funnel me-1 text-primary"></i> Đợt này chỉ áp dụng cho các tòa: 
+                                    <span class="badge text-bg-light border me-1" th:each="pb : ${period.buildings}" th:text="${pb.name}">Tòa A</span>
+                                </span>
+                                <span th:if="${period.buildings == null || period.buildings.empty}">
+                                    Hệ thống hiển thị toàn bộ các tòa nhà phù hợp với giới tính của bạn.
+                                </span>
+                            </div>
                         </div>
 
                         <!-- 2. Chọn loại phòng nguyện vọng -->
@@ -77,11 +91,25 @@
                         </div>
 
                         <!-- 3. Ghi chú thêm -->
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label for="note" class="form-label fw-semibold">Ghi chú nguyện vọng</label>
-                            <textarea id="note" name="note" class="form-control" rows="4" maxlength="500" 
+                            <textarea id="note" name="note" class="form-control" rows="3" maxlength="500" 
                                       placeholder="Nhập thông tin ghi chú nguyện vọng (ở chung với ai, yêu cầu y tế đặc biệt nếu có...)"></textarea>
                             <div class="form-text text-end">Tối đa 500 ký tự.</div>
+                        </div>
+
+                        <!-- 4. Cam kết nội quy (nếu đợt có quy định) -->
+                        <div class="mb-4" th:if="${period.termsAndConditions != null && !#strings.isEmpty(period.termsAndConditions)}">
+                            <label class="form-label fw-semibold text-danger"><i class="bi bi-shield-exclamation me-1"></i>Nội quy & Điều khoản lưu trú</label>
+                            <div class="p-3 bg-light rounded border mb-2 small text-secondary" style="max-height: 140px; overflow-y: auto; white-space: pre-line;" th:text="${period.termsAndConditions}">
+                                Nội quy KTX...
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label fw-semibold small" for="agreeTerms">
+                                    Tôi đã đọc, hiểu rõ và cam kết tuân thủ nghiêm túc nội quy ký túc xá. <span class="text-danger">*</span>
+                                </label>
+                            </div>
                         </div>
 
                         <!-- Nút hành động -->
@@ -96,8 +124,49 @@
             </div>
         </div>
 
-        <!-- Cột phải: Thông tin ưu tiên hiện tại sẽ được chụp snapshot -->
+        <!-- Cột phải: Thông tin ưu tiên & Lộ trình đợt -->
         <div class="col-lg-4">
+            <!-- Thẻ Lộ trình & Hỗ trợ của đợt -->
+            <div class="ktx-card bg-light-subtle mb-4">
+                <div class="ktx-card__head mb-3">
+                    <h2><i class="bi bi-calendar3 me-2 text-primary"></i>Lộ trình đợt đăng ký</h2>
+                </div>
+                <div>
+                    <ul class="list-group list-group-flush rounded-3 text-dark small">
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-light-subtle" th:if="${period.targetCohort != null}">
+                            <span class="text-secondary">Đối tượng áp dụng</span>
+                            <strong class="text-dark" th:text="${period.targetCohort}">Tân sinh viên K68</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-light-subtle" th:if="${period.targetQuota != null}">
+                            <span class="text-secondary">Chỉ tiêu tiếp nhận</span>
+                            <span class="badge text-bg-primary" th:text="${period.targetQuota} + ' chỗ'">250 chỗ</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-light-subtle" th:if="${period.paymentDeadline != null}">
+                            <span class="text-secondary">Hạn nộp cọc</span>
+                            <strong class="text-danger" th:text="${#temporals.format(period.paymentDeadline, 'dd/MM/yyyy HH:mm')}">--</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-light-subtle" th:if="${period.checkinStart != null}">
+                            <span class="text-secondary">Nhận phòng</span>
+                            <strong class="text-dark" th:text="${#temporals.format(period.checkinStart, 'dd/MM/yyyy')} + (${period.checkinEnd != null} ? ' - ' + ${#temporals.format(period.checkinEnd, 'dd/MM/yyyy')} : '')">--</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-light-subtle" th:if="${period.depositRatio != null}">
+                            <span class="text-secondary">Mức đặt cọc</span>
+                            <strong class="text-dark" th:text="${#numbers.formatDecimal(period.depositRatio * 100, 0, 0)} + '% tiền phòng kỳ'">50%</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-transparent border-0" th:if="${period.contactPhone != null}">
+                            <span class="text-secondary">Hotline hỗ trợ</span>
+                            <strong class="text-primary"><i class="bi bi-telephone-fill me-1"></i><span th:text="${period.contactPhone}"></span></strong>
+                        </li>
+                    </ul>
+
+                    <div class="mt-2 p-2 bg-white rounded border small" th:if="${period.paymentGuide != null && !#strings.isEmpty(period.paymentGuide)}">
+                        <strong class="text-secondary d-block mb-1"><i class="bi bi-info-circle me-1"></i>Hướng dẫn thanh toán:</strong>
+                        <span style="white-space: pre-line;" th:text="${period.paymentGuide}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ thông tin ưu tiên của sinh viên -->
             <div class="ktx-card bg-light-subtle mb-4">
                 <div class="ktx-card__head mb-3">
                     <h2><i class="bi bi-shield-check me-2 text-success"></i>Thông tin ưu tiên của bạn</h2>

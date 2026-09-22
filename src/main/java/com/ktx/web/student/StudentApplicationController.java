@@ -25,6 +25,7 @@ import com.ktx.domain.RoomApplication;
 import com.ktx.domain.Student;
 import com.ktx.domain.enums.BuildingGenderPolicy;
 import com.ktx.domain.enums.Gender;
+import com.ktx.domain.enums.PeriodGenderScope;
 import com.ktx.domain.enums.PeriodStatus;
 import com.ktx.domain.enums.RoomType;
 import com.ktx.dto.RegistrationPeriodForm; // just in case
@@ -132,11 +133,41 @@ public class StudentApplicationController {
             selectedPeriod = availablePeriods.get(0);
         }
 
-        // Lọc tòa nhà theo giới tính của sinh viên
+        // Tải chi tiết đợt (kèm danh sách tòa nhà)
+        RegistrationPeriod fullPeriod = periodRepository.findByIdWithBuildingsAndCreator(selectedPeriod.getId())
+                .orElse(selectedPeriod);
+        selectedPeriod = fullPeriod;
+
+        // Kiểm tra phạm vi giới tính của đợt
+        if (selectedPeriod.getGenderScope() == PeriodGenderScope.MALE_ONLY && student.getGender() != Gender.MALE) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đợt đăng ký này chỉ áp dụng cho sinh viên Nam.");
+            return "redirect:/student/applications";
+        }
+        if (selectedPeriod.getGenderScope() == PeriodGenderScope.FEMALE_ONLY && student.getGender() != Gender.FEMALE) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đợt đăng ký này chỉ áp dụng cho sinh viên Nữ.");
+            return "redirect:/student/applications";
+        }
+
+        // Kiểm tra điểm rèn luyện tối thiểu của đợt
+        if (selectedPeriod.getMinConductScore() != null && selectedPeriod.getMinConductScore() > 0) {
+            if (student.getConductScore() == null || student.getConductScore() < selectedPeriod.getMinConductScore()) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Điểm rèn luyện của bạn (" + (student.getConductScore() != null ? student.getConductScore() : 0) + ") chưa đạt yêu cầu tối thiểu (" + selectedPeriod.getMinConductScore() + " điểm) của đợt này.");
+                return "redirect:/student/applications";
+            }
+        }
+
+        // Lọc tòa nhà theo giới tính của sinh viên và theo đợt (nếu đợt có chỉ định tòa)
         BuildingGenderPolicy genderPolicy = student.getGender() == Gender.MALE ? BuildingGenderPolicy.MALE : BuildingGenderPolicy.FEMALE;
-        List<Building> buildings = buildingRepository.findAll().stream()
-                .filter(b -> Boolean.TRUE.equals(b.getActive()) && b.getGenderPolicy() == genderPolicy)
-                .toList();
+        List<Building> buildings;
+        if (selectedPeriod.getBuildings() != null && !selectedPeriod.getBuildings().isEmpty()) {
+            buildings = selectedPeriod.getBuildings().stream()
+                    .filter(b -> Boolean.TRUE.equals(b.getActive()) && b.getGenderPolicy() == genderPolicy)
+                    .toList();
+        } else {
+            buildings = buildingRepository.findAll().stream()
+                    .filter(b -> Boolean.TRUE.equals(b.getActive()) && b.getGenderPolicy() == genderPolicy)
+                    .toList();
+        }
 
         model.addAttribute("period", selectedPeriod);
         model.addAttribute("availablePeriods", availablePeriods);
