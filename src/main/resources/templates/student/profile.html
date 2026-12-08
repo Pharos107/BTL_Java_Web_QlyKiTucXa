@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/main :: layout(~{::content})}">
+<body>
+<main th:fragment="content" class="py-4">
+    <!-- Tiêu đề trang -->
+    <div class="mb-4">
+        <h1 class="h3 mb-1 text-gray-800">Hồ sơ cá nhân</h1>
+        <p class="text-muted">Xem thông tin lưu trú, học tập và cập nhật thông tin liên hệ của bạn</p>
+    </div>
+
+
+
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin học tập & Kỷ luật -->
+        <div class="col-md-6">
+            <section class="ktx-card h-100">
+                <div class="ktx-card__head mb-3">
+                    <h2>Thông tin học tập & kỷ luật</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle mb-0 text-dark">
+                        <tbody>
+                            <tr>
+                                <td class="text-secondary py-2" style="width: 40%;">Mã sinh viên</td>
+                                <td class="py-2"><span class="ktx-chip" th:text="${student.studentCode}">D22CQCN001</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Họ và tên</td>
+                                <td class="fw-bold py-2" th:text="${student.fullName}">Nguyễn Văn A</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Email tài khoản</td>
+                                <td class="py-2" th:text="${student.user.email}">sv@example.com</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Giới tính</td>
+                                <td class="py-2" th:text="${student.gender == T(com.ktx.domain.enums.Gender).MALE ? 'Nam' : 'Nữ'}">Nam</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Ngày sinh</td>
+                                <td class="py-2" th:text="${student.dateOfBirth != null ? #temporals.format(student.dateOfBirth, 'dd/MM/yyyy') : '—'}">01/01/2004</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Lớp · Khoa</td>
+                                <td class="py-2" th:text="${(student.classCode != null ? student.classCode : '') + (student.facultyCode != null ? ' · ' + student.facultyCode : '')}">D22CQCN01 · CNTT</td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Diện ưu tiên</td>
+                                <td class="py-2">
+                                    <span class="ktx-pill" th:classappend="'is-' + ${(student.priorityCategory != null && student.priorityCategory.name() == 'POLICY') ? 'rose' : ((student.priorityCategory != null && student.priorityCategory.name() == 'REMOTE_AREA') ? 'peach' : 'muted')}"
+                                          th:text="${(student.priorityCategory != null && student.priorityCategory.name() == 'POLICY') ? 'Chính sách' : ((student.priorityCategory != null && student.priorityCategory.name() == 'REMOTE_AREA') ? 'Vùng sâu' : 'Không')}">
+                                        Không
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Điểm rèn luyện</td>
+                                <td class="py-2">
+                                    <span class="ktx-pill is-violet" th:text="${(student.conductScore != null ? student.conductScore : 0) + ' điểm'}">100 điểm</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Lịch sử nội trú tốt</td>
+                                <td class="py-2">
+                                    <span class="ktx-pill" th:classappend="${student.previousStayGood ? 'is-mint' : 'is-muted'}"
+                                          th:text="${student.previousStayGood ? 'Đạt chuẩn' : 'Chưa ghi nhận'}">
+                                        Đạt chuẩn
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-secondary py-2">Trạng thái khóa lưu trú</td>
+                                <td class="py-2">
+                                    <span class="ktx-pill" th:classappend="${student.blockedFromHousing ? 'is-rose' : 'is-mint'}"
+                                          th:text="${student.blockedFromHousing ? 'Bị khóa đăng ký' : 'Bình thường'}">
+                                        Bình thường
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Cột phải: Form cập nhật thông tin liên hệ -->
+        <div class="col-md-6">
+            <section class="ktx-card">
+                <div class="ktx-card__head mb-3">
+                    <h2>Cập nhật thông tin liên hệ</h2>
+                </div>
+                <form th:action="@{/student/profile}" th:object="${profileForm}" method="post">
+                    <div class="mb-3">
+                        <label for="phone" class="form-label fw-semibold">Số điện thoại cá nhân</label>
+                        <input type="text" class="form-control" id="phone" th:field="*{phone}"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" placeholder="Nhập số điện thoại"/>
+                        <div class="invalid-feedback" th:errors="*{phone}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="hometown" class="form-label fw-semibold">Quê quán (Tỉnh/Thành phố)</label>
+                        <input type="text" class="form-control" id="hometown" th:field="*{hometown}"
+                               th:classappend="${#fields.hasErrors('hometown')} ? 'is-invalid'" placeholder="Xã/Huyện/Tỉnh"/>
+                        <div class="invalid-feedback" th:errors="*{hometown}"></div>
+                    </div>
+
+                    <h3 class="h6 mt-4 mb-3 border-top pt-3 fw-bold text-dark">Người liên hệ khẩn cấp</h3>
+
+                    <div class="mb-3">
+                        <label for="emergencyName" class="form-label fw-semibold">Họ và tên người liên hệ</label>
+                        <input type="text" class="form-control" id="emergencyName" th:field="*{emergencyName}"
+                               th:classappend="${#fields.hasErrors('emergencyName')} ? 'is-invalid'" placeholder="Họ và tên người thân"/>
+                        <div class="invalid-feedback" th:errors="*{emergencyName}"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="emergencyPhone" class="form-label fw-semibold">Số điện thoại người liên hệ</label>
+                        <input type="text" class="form-control" id="emergencyPhone" th:field="*{emergencyPhone}"
+                               th:classappend="${#fields.hasErrors('emergencyPhone')} ? 'is-invalid'" placeholder="Số điện thoại người thân"/>
+                        <div class="invalid-feedback" th:errors="*{emergencyPhone}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-end border-top pt-3">
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 w-sm-auto px-4 py-2 fw-semibold">
+                            <i class="bi bi-save me-1"></i> Lưu thay đổi thông tin
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>
